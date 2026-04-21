@@ -1,0 +1,461 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
+  "info": {
+    "title": "Exchange Backend API",
+    "description": "OpenAPI documentation for the Exchange backend labs.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "EECE 430L Student"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authentication",
+      "description": "User sign-in and token issuance"
+    }
+  ],
+  "paths": {
+    "/authentication": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Authenticate user",
+        "description": "Authenticates a user using email and password, then returns a JWT token.",
+        "operationId": "authenticateUser",
+        "security": [
+          {
+            "None": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/Authentication"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/AuthenticationSuccess"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "User": {
+        "type": "object",
+        "description": "Application user profile",
+        "required": [
+          "id",
+          "fullName",
+          "email",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 12
+          },
+          "fullName": {
+            "type": "string",
+            "minLength": 2,
+            "example": "Maya Khalil"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "maya.khalil@example.com"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "example": "+96170123456"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-04-20T14:12:10Z"
+          }
+        },
+        "example": {
+          "id": 12,
+          "fullName": "Maya Khalil",
+          "email": "maya.khalil@example.com",
+          "phoneNumber": "+96170123456",
+          "createdAt": "2026-04-20T14:12:10Z"
+        }
+      },
+      "Transaction": {
+        "type": "object",
+        "description": "Currency exchange transaction",
+        "required": [
+          "id",
+          "userId",
+          "fromCurrency",
+          "toCurrency",
+          "sourceAmount",
+          "rateApplied",
+          "targetAmount",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 104
+          },
+          "userId": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 12
+          },
+          "fromCurrency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "LBP",
+              "EUR"
+            ],
+            "example": "USD"
+          },
+          "toCurrency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "LBP",
+              "EUR"
+            ],
+            "example": "LBP"
+          },
+          "sourceAmount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "example": 100
+          },
+          "rateApplied": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "example": 89500
+          },
+          "targetAmount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "example": 8950000
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-04-20T15:31:00Z"
+          }
+        },
+        "example": {
+          "id": 104,
+          "userId": 12,
+          "fromCurrency": "USD",
+          "toCurrency": "LBP",
+          "sourceAmount": 100,
+          "rateApplied": 89500,
+          "targetAmount": 8950000,
+          "createdAt": "2026-04-20T15:31:00Z"
+        }
+      },
+      "AuthenticationRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "maya.khalil@example.com"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "example": "StrongPass123"
+          }
+        },
+        "example": {
+          "email": "maya.khalil@example.com",
+          "password": "StrongPass123"
+        }
+      },
+      "AuthenticationResponse": {
+        "type": "object",
+        "required": [
+          "token",
+          "user"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "JWT access token",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example.signature"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        },
+        "example": {
+          "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example.signature",
+          "user": {
+            "id": 12,
+            "fullName": "Maya Khalil",
+            "email": "maya.khalil@example.com",
+            "phoneNumber": "+96170123456",
+            "createdAt": "2026-04-20T14:12:10Z"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "Invalid credentials"
+          },
+          "code": {
+            "type": "string",
+            "example": "AUTH_INVALID_CREDENTIALS"
+          }
+        },
+        "example": {
+          "error": "Invalid credentials",
+          "code": "AUTH_INVALID_CREDENTIALS"
+        }
+      }
+    },
+    "requestBodies": {
+      "Transaction": {
+        "description": "Request body used when creating a transaction",
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "fromCurrency",
+                "toCurrency",
+                "sourceAmount"
+              ],
+              "properties": {
+                "fromCurrency": {
+                  "type": "string",
+                  "example": "USD"
+                },
+                "toCurrency": {
+                  "type": "string",
+                  "example": "LBP"
+                },
+                "sourceAmount": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "example": 100
+                }
+              }
+            },
+            "example": {
+              "fromCurrency": "USD",
+              "toCurrency": "LBP",
+              "sourceAmount": 100
+            }
+          }
+        }
+      },
+      "User": {
+        "description": "Request body used when creating a user",
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "fullName",
+                "email",
+                "password"
+              ],
+              "properties": {
+                "fullName": {
+                  "type": "string",
+                  "example": "Maya Khalil"
+                },
+                "email": {
+                  "type": "string",
+                  "format": "email",
+                  "example": "maya.khalil@example.com"
+                },
+                "password": {
+                  "type": "string",
+                  "format": "password",
+                  "minLength": 8,
+                  "example": "StrongPass123"
+                }
+              }
+            },
+            "example": {
+              "fullName": "Maya Khalil",
+              "email": "maya.khalil@example.com",
+              "password": "StrongPass123"
+            }
+          }
+        }
+      },
+      "Authentication": {
+        "description": "Credentials required to obtain a JWT",
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AuthenticationRequest"
+            },
+            "example": {
+              "email": "maya.khalil@example.com",
+              "password": "StrongPass123"
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "AuthenticationSuccess": {
+        "description": "Authentication successful",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AuthenticationResponse"
+            },
+            "examples": {
+              "success": {
+                "summary": "Valid credentials",
+                "value": {
+                  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example.signature",
+                  "user": {
+                    "id": 12,
+                    "fullName": "Maya Khalil",
+                    "email": "maya.khalil@example.com",
+                    "phoneNumber": "+96170123456",
+                    "createdAt": "2026-04-20T14:12:10Z"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "Missing or invalid input",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "missingFields": {
+                "summary": "Required fields not provided",
+                "value": {
+                  "error": "email and password are required",
+                  "code": "AUTH_VALIDATION_ERROR"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Invalid credentials",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "invalidCredentials": {
+                "summary": "Wrong email/password",
+                "value": {
+                  "error": "Invalid credentials",
+                  "code": "AUTH_INVALID_CREDENTIALS"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Too many authentication attempts",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "rateLimited": {
+                "summary": "Rate limit reached",
+                "value": {
+                  "error": "Too many attempts, please try again later",
+                  "code": "AUTH_RATE_LIMITED"
+                }
+              }
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "Unexpected server error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "serverFailure": {
+                "summary": "Unhandled server exception",
+                "value": {
+                  "error": "Internal server error",
+                  "code": "INTERNAL_SERVER_ERROR"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "JWTBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT bearer token used for protected endpoints"
+      },
+      "None": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-No-Auth",
+        "description": "Placeholder scheme for public routes that do not require authentication"
+      }
+    }
+  }
+}
